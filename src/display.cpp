@@ -13,6 +13,13 @@ Adafruit_SSD1306 display(128, 64, &Wire, OLED_RST);
 
 // cppcheck-suppress unusedFunction
 void setup_display() {
+#ifdef HELTEC_WIRELESS_TRACKER
+  /* The OLED Vext rail must be enabled before the reset sequence. */
+  pinMode(VEXT_PIN, OUTPUT);
+  digitalWrite(VEXT_PIN, HIGH);
+  delay(10);
+#endif
+
   pinMode(OLED_RST, OUTPUT);
   digitalWrite(OLED_RST, LOW);
   delay(20);
