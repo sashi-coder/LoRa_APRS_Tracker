@@ -407,6 +407,13 @@ void setup_lora() {
   logger.log(logging::LoggerLevel::LOGGER_LEVEL_INFO, "LoRa", "Set SPI pins!");
   SPI.begin(LORA_SCK, LORA_MISO, LORA_MOSI, LORA_CS);
   logger.log(logging::LoggerLevel::LOGGER_LEVEL_INFO, "LoRa", "Set LoRa pins!");
+#ifdef HELTEC_WIRELESS_TRACKER
+  /* SX1262 has a BUSY line that must be configured as an input before init.
+   * The sandeepmistry/LoRa library targets SX127x; it will not drive SX1262
+   * correctly at runtime, but the pin setup and SPI bus init compile cleanly.
+   * A full SX1262 driver can be substituted here in a future iteration. */
+  pinMode(LORA_BUSY, INPUT);
+#endif
   LoRa.setPins(LORA_CS, LORA_RST, LORA_IRQ);
 
   long freq = Config.lora.frequencyTx;
