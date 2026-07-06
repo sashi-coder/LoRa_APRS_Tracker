@@ -12,6 +12,7 @@
 #include "display.h"
 #include "pins.h"
 #include "power_management.h"
+#include "watchdog.h"
 
 #define VERSION "23.36.01"
 
@@ -118,10 +119,14 @@ void setup() {
   show_display("INFO", "Smart Beacon is " + getSmartBeaconState(), 1000);
   logger.log(logging::LoggerLevel::LOGGER_LEVEL_INFO, "Main", "setup done...");
   delay(500);
+
+  setup_watchdog(); // APRSTRK-LLR-0042: initialise TWDT (8 s, panic on timeout)
 }
 
 // cppcheck-suppress unusedFunction
 void loop() {
+  feed_watchdog(); // APRSTRK-LLR-0042: feed TWDT once per loop iteration
+
   userButton.tick();
 
   if (Config.debug) {
