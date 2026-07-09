@@ -28,6 +28,10 @@ PowerManagement *powerManagement = &axp;
 AXP2101          axp;
 PowerManagement *powerManagement = &axp;
 #endif
+#ifdef TTGO_T_Beam_Supreme
+AXP2101          axp;
+PowerManagement *powerManagement = &axp;
+#endif
 OneButton userButton = OneButton(BUTTON_PIN, true, true);
 
 HardwareSerial ss(1);
@@ -71,7 +75,7 @@ static void toggle_display() {
 void setup() {
   Serial.begin(115200);
 
-#if defined(TTGO_T_Beam_V1_0) || defined(TTGO_T_Beam_V1_2)
+#if defined(TTGO_T_Beam_V1_0) || defined(TTGO_T_Beam_V1_2) || defined(TTGO_T_Beam_Supreme)
   Wire.begin(SDA, SCL);
   if (powerManagement->begin(Wire)) {
     logger.log(logging::LoggerLevel::LOGGER_LEVEL_INFO, "PMU", "init done!");
@@ -185,7 +189,7 @@ void loop() {
   static bool   BatteryIsConnected   = false;
   static String batteryVoltage       = "";
   static String batteryChargeCurrent = "";
-#if defined(TTGO_T_Beam_V1_0) || defined(TTGO_T_Beam_V1_2)
+#if defined(TTGO_T_Beam_V1_0) || defined(TTGO_T_Beam_V1_2) || defined(TTGO_T_Beam_Supreme)
   static unsigned int rate_limit_check_battery = 0;
   if (!(rate_limit_check_battery++ % 60)) {
     BatteryIsConnected = powerManagement->isBatteryConnect();
@@ -404,6 +408,11 @@ void load_config() {
 }
 
 void setup_lora() {
+  // TODO(driver): SX1262 uses sandeepmistry/LoRa (SX127x-only) API — needs a
+  // dedicated SX1262 driver, tracked separately. On TTGO_T_Beam_Supreme this
+  // still calls the SX127x-oriented LoRa lib below, which will not actually
+  // talk to the on-board SX1262 radio yet; this is compile-time scaffolding
+  // only so the board target builds while the SX1262 HAL is developed.
   logger.log(logging::LoggerLevel::LOGGER_LEVEL_INFO, "LoRa", "Set SPI pins!");
   SPI.begin(LORA_SCK, LORA_MISO, LORA_MOSI, LORA_CS);
   logger.log(logging::LoggerLevel::LOGGER_LEVEL_INFO, "LoRa", "Set LoRa pins!");
